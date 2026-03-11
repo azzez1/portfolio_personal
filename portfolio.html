@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Ashish Rana — Frontend UI Developer</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;1,300&family=Crimson+Pro:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+
+<!-- GSAP (public free plugins only) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+<!-- Lenis Smooth Scroll -->
+<script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --bg:       #0a0a08;
+  --bg2:      #0f0f0c;
+  --cream:    #e8e0cc;
+  --gold:     #c8a96e;
+  --gold-dim: #8a6f3e;
+  --green:    #3d6b4f;
+  --green-b:  #5fa876;
+  --muted:    #4a4840;
+  --border:   #1e1e18;
+}
+
+html { scroll-behavior: auto; }
+
+body {
+  background: var(--bg);
+  color: var(--cream);
+  font-family: 'Crimson Pro', Georgia, serif;
+  font-size: clamp(16px, 1.2vw, 20px);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .025; pointer-events: none; z-index: 1000;
+}
+
+/* Cursor */
+#cursor {
+  position: fixed; width: 12px; height: 12px;
+  background: var(--gold); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%,-50%);
+  mix-blend-mode: difference;
+}
+#cursor-ring {
+  position: fixed; width: 40px; height: 40px;
+  border: 1px solid var(--gold-dim); border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%,-50%);
+}
+
+/* Nav */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 100; padding: 1.5rem 4rem;
+  display: flex; justify-content: space-between; align-items: center;
+}
+nav::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(10,10,8,.9) 0%, transparent 100%);
+  pointer-events: none; z-index: -1;
+}
+.nav-logo {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.4rem; letter-spacing: .2em; color: var(--gold);
+}
+.nav-links { display: flex; gap: 3rem; list-style: none; }
+.nav-links a {
+  font-family: 'DM Mono', monospace; font-size: .7rem;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--muted); text-decoration: none; transition: color .3s;
+}
+.nav-links a:hover { color: var(--cream); }
+
+/* Hero */
+#hero {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 4rem 6rem;
+  position: relative; overflow: hidden;
+}
+.hero-bg-text {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(120px,18vw,280px);
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(200,169,110,.06);
+  white-space: nowrap; pointer-events: none;
+  user-select: none; letter-spacing: .02em;
+}
+.hero-tag {
+  font-family: 'DM Mono', monospace; font-size: .75rem;
+  letter-spacing: .25em; text-transform: uppercase;
+  color: var(--gold); margin-bottom: 1.5rem;
+}
+.hero-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(72px,12vw,180px);
+  line-height: .9; letter-spacing: .02em;
+}
+.hero-name .word-wrap { overflow: hidden; display: block; }
+.hero-name .word { display: inline-block; }
+.hero-subtitle {
+  font-size: clamp(1rem,1.5vw,1.4rem);
+  font-style: italic; color: rgba(232,224,204,.5);
+  margin-top: 2rem; max-width: 500px;
+}
+.hero-meta {
+  position: absolute; right: 4rem; bottom: 6rem;
+  text-align: right;
+  font-family: 'DM Mono', monospace; font-size: .65rem;
+  letter-spacing: .1em; color: var(--muted); line-height: 2;
+}
+.scroll-indicator {
+  position: absolute; bottom: 2rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: .5rem;
+}
+.scroll-line {
+  width: 1px; height: 60px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  transform-origin: top;
+}
+.scroll-label {
+  font-family: 'DM Mono', monospace; font-size: .6rem;
+  letter-spacing: .2em; color: var(--muted); writing-mode: vertical-rl;
+}
+
+/* Sections */
+section { padding: 8rem 4rem; position: relative; }
+.section-number {
+  font-family: 'DM Mono', monospace; font-size: .65rem;
+  letter-spacing: .2em; color: var(--gold); margin-bottom: 1rem;
+}
+.section-title {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(48px,7vw,100px);
+  letter-spacing: .03em; line-height: 1; margin-bottom: 4rem;
+}
+/* char spans injected by splitChars() */
+.char { display: inline-block; }
+
+/* About */
+#about { background: var(--bg2); border-top: 1px solid var(--border); }
+.about-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6rem; align-items: start; }
+.about-text { font-size: clamp(1rem,1.3vw,1.25rem); line-height: 1.8; color: rgba(232,224,204,.8); }
+.about-text strong { color: var(--gold); font-weight: 600; }
+.about-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.stat-box {
+  background: var(--border); padding: 2.5rem 2rem;
+  border: 1px solid rgba(200,169,110,.08);
+}
+.stat-num {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(48px,5vw,72px); color: var(--gold);
+  line-height: 1; display: block;
+}
+.stat-label {
+  font-family: 'DM Mono', monospace; font-size: .65rem;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--muted); margin-top: .5rem; display: block;
+}
+
+/* Skills */
+#skills { border-top: 1px solid var(--border); }
+.skills-list { display: grid; grid-template-columns: repeat(auto-fit,minmax(280px,1fr)); gap: 2px; }
+.skill-item {
+  border: 1px solid var(--border); padding: 2.5rem 2rem;
+  position: relative; overflow: hidden; cursor: default;
+}
+.skill-item::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg,rgba(200,169,110,.05) 0%,transparent 60%);
+  transform: translateX(-100%); transition: transform .5s cubic-bezier(.4,0,.2,1);
+}
+.skill-item:hover::before { transform: translateX(0); }
+.skill-category {
+  font-family: 'DM Mono', monospace; font-size: .6rem;
+  letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 1rem;
+}
+.skill-tags { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+.skill-tag {
+  font-family: 'DM Mono', monospace; font-size: .7rem;
+  color: var(--cream); background: rgba(232,224,204,.05);
+  border: 1px solid rgba(232,224,204,.1); padding: .25rem .75rem; letter-spacing: .05em;
+}
+
+/* Experience */
+#experience { background: var(--bg2); border-top: 1px solid var(--border); }
+.exp-item {
+  display: grid; grid-template-columns: 1fr 2fr;
+  gap: 4rem; padding: 4rem 0; border-bottom: 1px solid var(--border); position: relative;
+}
+.exp-item::before {
+  content: ''; position: absolute; left: 0; top: 0;
+  width: 0; height: 1px; background: var(--gold);
+  transition: width .8s cubic-bezier(.4,0,.2,1);
+}
+.exp-item.in-view::before { width: 100%; }
+.exp-company {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: clamp(28px,3vw,44px); letter-spacing: .05em; color: var(--cream); line-height: 1;
+}
+.exp-role {
+  font-family: 'DM Mono', monospace; font-size: .65rem;
+  letter-spacing: .15em; text-transform: uppercase; color: var(--gold); margin-top: .75rem;
+}
+.exp-period, .exp-location {
+  font-family: 'DM Mono', monospace; font-size: .65rem;
+  letter-spacing: .1em; color: var(--muted); margin-top: .4rem;
+}
+.exp-content { padding-top: .25rem; }
+.exp-highlights { list-style: none; display: flex; flex-direction: column; gap: 1.25rem; }
+.exp-highlights li {
+  padding-left: 1.5rem; position: relative;
+  font-size: clamp(.9rem,1.1vw,1.1rem); line-height: 1.7; color: rgba(232,224,204,.75);
+}
+.exp-highlights li::before { content: '→'; position: absolute; left: 0; color: var(--gold); }
+.exp-badge {
+  display: inline-block; margin-top: 1.5rem;
+  font-family: 'DM Mono', monospace; font-size: .65rem;
+  letter-spacing: .15em; text-transform: uppercase;
+  color: var(--green-b); border: 1px solid var(--green); padding: .3rem .8rem;
+}
+
+/* Education */
+#education { border-top: 1px solid var(--border); }
+.edu-card {
+  background: var(--border); border: 1px solid rgba(200,169,110,.1);
+  padding: 3rem 3.5rem; max-width: 800px; position: relative; overflow: hidden;
+}
+.edu-card::after {
+  content: 'DTU'; position: absolute; right: -1rem; bottom: -2rem;
+  font-family: 'Bebas Neue', sans-serif; font-size: 8rem;
+  color: rgba(200,169,110,.04); pointer-events: none;
+}
+.edu-degree { font-family: 'Bebas Neue', sans-serif; font-size: clamp(28px,3vw,44px); letter-spacing: .05em; line-height: 1.1; }
+.edu-school { font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: .15em; text-transform: uppercase; color: var(--gold); margin-top: .75rem; }
+.edu-year { font-family: 'DM Mono', monospace; font-size: .65rem; letter-spacing: .1em; color: var(--muted); margin-top: .4rem; }
+.edu-note { margin-top: 1.5rem; font-style: italic; color: rgba(232,224,204,.5); font-size: .95rem; line-height: 1.6; border-left: 2px solid var(--gold-dim); padding-left: 1rem; }
+
+/* Certs */
+#certs { background: var(--bg2); border-top: 1px solid var(--border); }
+.cert-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(260px,1fr)); gap: 2px; }
+.cert-card { border: 1px solid var(--border); padding: 2rem; position: relative; }
+.cert-num { font-family: 'Bebas Neue', sans-serif; font-size: 3rem; color: rgba(200,169,110,.12); line-height: 1; position: absolute; top: 1rem; right: 1.5rem; }
+.cert-title { font-size: 1.05rem; line-height: 1.4; color: var(--cream); padding-right: 3rem; font-weight: 600; }
+.cert-org { font-family: 'DM Mono', monospace; font-size: .6rem; letter-spacing: .15em; text-transform: uppercase; color: var(--gold); margin-top: .75rem; }
+
+/* Contact */
+#contact {
+  border-top: 1px solid var(--border); min-height: 60vh;
+  display: flex; flex-direction: column; justify-content: center;
+  text-align: center; padding: 8rem 4rem;
+}
+.contact-label { font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: .25em; text-transform: uppercase; color: var(--muted); margin-bottom: 2rem; }
+.contact-cta { font-family: 'Bebas Neue', sans-serif; font-size: clamp(48px,8vw,120px); letter-spacing: .03em; line-height: 1; color: var(--cream); }
+.contact-links { display: flex; justify-content: center; gap: 4rem; margin-top: 4rem; }
+.contact-link {
+  font-family: 'DM Mono', monospace; font-size: .7rem; letter-spacing: .15em;
+  text-transform: uppercase; color: var(--muted); text-decoration: none;
+  border-bottom: 1px solid var(--border); padding-bottom: .5rem;
+  transition: color .3s, border-color .3s;
+}
+.contact-link:hover { color: var(--gold); border-color: var(--gold); }
+
+/* Footer */
+footer { padding: 2rem 4rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+footer span { font-family: 'DM Mono', monospace; font-size: .6rem; letter-spacing: .1em; color: var(--muted); }
+
+/* Marquee */
+.marquee-wrap { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.5rem 0; overflow: hidden; background: var(--border); }
+.marquee-track { display: flex; gap: 4rem; white-space: nowrap; will-change: transform; }
+.marquee-item { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: .15em; color: var(--muted); flex-shrink: 0; }
+.marquee-item span { color: var(--gold); margin-right: 1rem; }
+
+@media(max-width:768px){
+  nav { padding: 1.5rem 2rem; }
+  .nav-links { display: none; }
+  #hero, section { padding-left: 2rem; padding-right: 2rem; }
+  .hero-meta { display: none; }
+  .about-grid, .exp-item { grid-template-columns: 1fr; gap: 2rem; }
+  .contact-links { flex-direction: column; gap: 2rem; align-items: center; }
+  footer { flex-direction: column; gap: 1rem; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<nav id="nav">
+  <div class="nav-logo">AR</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<section id="hero">
+  <div class="hero-bg-text">FRONTEND</div>
+  <div class="hero-tag">Frontend UI Developer — Est. 2021</div>
+  <div class="hero-name">
+    <span class="word-wrap"><span class="word">ASHISH</span></span>
+    <span class="word-wrap" style="color:var(--gold)"><span class="word">RANA</span></span>
+  </div>
+  <div class="hero-subtitle">
+    Crafting scalable web &amp; mobile experiences with Angular, RxJS &amp; modern web technologies.
+  </div>
+  <div class="hero-meta">
+    <div>New Delhi, India</div>
+    <div>ashishrana51@gmail.com</div>
+    <div>+91 76781 63077</div>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <div class="scroll-label">Scroll</div>
+  </div>
+</section>
+
+<div class="marquee-wrap">
+  <div class="marquee-track" id="marquee">
+    <div class="marquee-item"><span>✦</span>Angular 18</div>
+    <div class="marquee-item"><span>✦</span>TypeScript</div>
+    <div class="marquee-item"><span>✦</span>Ionic</div>
+    <div class="marquee-item"><span>✦</span>RxJS</div>
+    <div class="marquee-item"><span>✦</span>REST APIs</div>
+    <div class="marquee-item"><span>✦</span>Firebase</div>
+    <div class="marquee-item"><span>✦</span>Node.js</div>
+    <div class="marquee-item"><span>✦</span>Performance Optimization</div>
+    <div class="marquee-item"><span>✦</span>Cross-Platform Mobile</div>
+    <div class="marquee-item"><span>✦</span>Git</div>
+    <div class="marquee-item"><span>✦</span>Angular 18</div>
+    <div class="marquee-item"><span>✦</span>TypeScript</div>
+    <div class="marquee-item"><span>✦</span>Ionic</div>
+    <div class="marquee-item"><span>✦</span>RxJS</div>
+    <div class="marquee-item"><span>✦</span>REST APIs</div>
+    <div class="marquee-item"><span>✦</span>Firebase</div>
+    <div class="marquee-item"><span>✦</span>Node.js</div>
+    <div class="marquee-item"><span>✦</span>Performance Optimization</div>
+  </div>
+</div>
+
+<section id="about">
+  <div class="section-number">01 / About</div>
+  <h2 class="section-title" id="st-about">ABOUT ME</h2>
+  <div class="about-grid">
+    <div class="about-text" id="about-body">
+      <p>Motivated and detail-oriented <strong>Front-End Developer</strong> with <strong>4 years</strong> of professional experience specialising in Angular and modern web technologies.</p>
+      <br>
+      <p>Proven ability to design and implement <strong>scalable, responsive</strong> web and mobile applications. Passionate about building user-friendly interfaces and contributing to cross-functional teams.</p>
+      <br>
+      <p>Always eager to learn new technologies and improve existing systems to drive meaningful <strong>business outcomes</strong>.</p>
+    </div>
+    <div class="about-stats">
+      <div class="stat-box"><span class="stat-num counter" data-target="4">0</span><span class="stat-label">Years Experience</span></div>
+      <div class="stat-box"><span class="stat-num counter" data-target="40">0</span><span class="stat-label">% Manual Processing Reduced</span></div>
+      <div class="stat-box"><span class="stat-num counter" data-target="35">0</span><span class="stat-label">% Responsiveness Improved</span></div>
+      <div class="stat-box"><span class="stat-num counter" data-target="20">0</span><span class="stat-label">% Faster API Fetch</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="skills">
+  <div class="section-number">02 / Skills</div>
+  <h2 class="section-title" id="st-skills">TECHNICAL<br>SKILLS</h2>
+  <div class="skills-list">
+    <div class="skill-item"><div class="skill-category">Front-End Development</div><div class="skill-tags"><span class="skill-tag">Angular</span><span class="skill-tag">HTML5</span><span class="skill-tag">CSS3</span><span class="skill-tag">Bootstrap</span><span class="skill-tag">JavaScript</span><span class="skill-tag">TypeScript</span></div></div>
+    <div class="skill-item"><div class="skill-category">Mobile Development</div><div class="skill-tags"><span class="skill-tag">Ionic</span><span class="skill-tag">iOS</span><span class="skill-tag">Android</span><span class="skill-tag">Xcode Debugging</span><span class="skill-tag">Capacitor</span></div></div>
+    <div class="skill-item"><div class="skill-category">Backend / APIs</div><div class="skill-tags"><span class="skill-tag">REST APIs</span><span class="skill-tag">RxJS</span><span class="skill-tag">Node.js</span><span class="skill-tag">Observables</span></div></div>
+    <div class="skill-item"><div class="skill-category">Tools &amp; Platforms</div><div class="skill-tags"><span class="skill-tag">Git</span><span class="skill-tag">Firebase</span><span class="skill-tag">SQL</span><span class="skill-tag">Chrome DevTools</span><span class="skill-tag">Canva</span></div></div>
+    <div class="skill-item"><div class="skill-category">Performance</div><div class="skill-tags"><span class="skill-tag">Lazy Loading</span><span class="skill-tag">Code Splitting</span><span class="skill-tag">Caching</span><span class="skill-tag">LCP / CLS / INP</span><span class="skill-tag">Asset Optimization</span></div></div>
+    <div class="skill-item"><div class="skill-category">AI &amp; Emerging</div><div class="skill-tags"><span class="skill-tag">AI Tool Expert</span><span class="skill-tag">Vibe Coding</span><span class="skill-tag">Prompt Engineering</span><span class="skill-tag">Generative AI</span></div></div>
+  </div>
+</section>
+
+<section id="experience">
+  <div class="section-number">03 / Experience</div>
+  <h2 class="section-title" id="st-exp">WORK<br>HISTORY</h2>
+  <div class="exp-item">
+    <div class="exp-meta">
+      <div class="exp-company">Safexpress</div>
+      <div class="exp-role">Frontend UI Developer</div>
+      <div class="exp-period">March 2023 — Present</div>
+      <div class="exp-location">Gurgaon, India</div>
+      <span class="exp-badge">Current Role</span>
+    </div>
+    <div class="exp-content">
+      <ul class="exp-highlights">
+        <li>Developed and maintained web and mobile applications using <strong>Angular 18</strong>, Ionic Framework, TypeScript, and JavaScript, ensuring smooth and consistent UX across devices.</li>
+        <li>Utilized RxJS, Observables, and Reactive Forms to manage complex data streams, improving overall <strong>application responsiveness by 35%</strong>.</li>
+        <li>Implemented performance optimisation — lazy loading, route-level code splitting, caching — <strong>reducing initial load time by 40%</strong>.</li>
+        <li>Built and deployed cross-platform mobile apps using Ionic Capacitor, including the <strong>DigiSpace app</strong> on the Google Play Store.</li>
+        <li>Collaborated with backend teams to optimise REST API integrations, achieving <strong>20% faster data fetch and render times</strong>.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="exp-item">
+    <div class="exp-meta">
+      <div class="exp-company">P.S. Intelegencia</div>
+      <div class="exp-role">Frontend Developer</div>
+      <div class="exp-period">Mar 2021 — Mar 2023</div>
+      <div class="exp-location">Noida, India</div>
+    </div>
+    <div class="exp-content">
+      <ul class="exp-highlights">
+        <li>Developed responsive web applications using Angular, TypeScript, HTML5, CSS3, and Bootstrap, improving UI performance and cross-browser compatibility.</li>
+        <li>Designed and implemented a <strong>Payroll Management Portal</strong> for US-based clients — featuring wallet management, transaction summaries, payment automation — <strong>reducing manual processing by 40%</strong>.</li>
+        <li>Applied RxJS-based reactive programming for asynchronous data handling, real-time updates, and improved UI responsiveness.</li>
+        <li>Collaborated with UX and backend teams to deliver user-centred, scalable, maintainable frontend solutions aligned with client business goals.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="education">
+  <div class="section-number">04 / Education</div>
+  <h2 class="section-title" id="st-edu">EDUCATION</h2>
+  <div class="edu-card">
+    <div class="edu-degree">B.Tech in Electronics &amp;<br>Communication Engineering</div>
+    <div class="edu-school">Delhi Technological University (DTU), Delhi</div>
+    <div class="edu-year">Batch of 2019</div>
+    <div class="edu-note">Thesis: "Technological Advancements within the current Mechatronics Industry"</div>
+  </div>
+</section>
+
+<section id="certs">
+  <div class="section-number">05 / Certifications</div>
+  <h2 class="section-title" id="st-certs">CERTS &amp;<br>AWARDS</h2>
+  <div class="cert-grid">
+    <div class="cert-card"><div class="cert-num">01</div><div class="cert-title">JavaScript Learning</div><div class="cert-org">Udemy</div></div>
+    <div class="cert-card"><div class="cert-num">02</div><div class="cert-title">Angular For Frontend Development</div><div class="cert-org">Coursera</div></div>
+    <div class="cert-card"><div class="cert-num">03</div><div class="cert-title">AI Tool Expert</div><div class="cert-org">Be10X</div></div>
+    <div class="cert-card"><div class="cert-num">04</div><div class="cert-title">Generative AI: Prompt Engineering Basics</div><div class="cert-org">Coursera</div></div>
+    <div class="cert-card"><div class="cert-num">★</div><div class="cert-title">Best Sports Person</div><div class="cert-org">Award — 2023</div></div>
+    <div class="cert-card"><div class="cert-num">♦</div><div class="cert-title">Languages: English &amp; Hindi</div><div class="cert-org">Interests: Trekking · Reading</div></div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="contact-label">Let's work together</div>
+  <div class="contact-cta" id="st-contact">GET IN<br>TOUCH</div>
+  <div class="contact-links">
+    <a class="contact-link" href="mailto:ashishrana51@gmail.com">ashishrana51@gmail.com</a>
+    <a class="contact-link" href="https://www.linkedin.com/in/ashish-rana-378a82127/" target="_blank">LinkedIn</a>
+    <a class="contact-link" href="tel:+917678163077">+91 76781 63077</a>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Ashish Rana</span>
+  <span>Frontend UI Developer — New Delhi, India</span>
+  <span>Built with GSAP + Lenis</span>
+</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// Custom SplitText — replaces premium GSAP SplitText plugin
+// Wraps every character in a .char <span> (skips whitespace nodes
+// inside HTML tags). Returns { chars[], revert() }.
+// ═══════════════════════════════════════════════════════════════
+function splitChars(el) {
+  const savedHTML = el.innerHTML;
+  function processNode(node) {
+    if (node.nodeType === 3) {               // Text node
+      const frag = document.createDocumentFragment();
+      for (const ch of node.textContent) {
+        const s = document.createElement('span');
+        s.className = 'char';
+        s.style.display = 'inline-block';
+        s.textContent = ch === ' ' ? '\u00A0' : ch;
+        frag.appendChild(s);
+      }
+      node.parentNode.replaceChild(frag, node);
+    } else if (node.nodeType === 1 && node.tagName !== 'SPAN') {
+      [...node.childNodes].forEach(processNode);
+    }
+  }
+  [...el.childNodes].forEach(processNode);
+  return {
+    chars: [...el.querySelectorAll('.char')],
+    revert() { el.innerHTML = savedHTML; }
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// Lenis smooth scroll
+// ═══════════════════════════════════════════════════════════════
+gsap.registerPlugin(ScrollTrigger);
+
+let lenis = null;
+if (typeof Lenis !== 'undefined') {
+  lenis = new Lenis({
+    duration: 1.4,
+    easing: t => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+    orientation: 'vertical',
+    smoothWheel: true,
+  });
+  (function raf(time) {
+    lenis.raf(time);
+    ScrollTrigger.update();
+    requestAnimationFrame(raf);
+  })(0);
+}
+
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    const target = document.querySelector(a.getAttribute('href'));
+    if (!target) return;
+    e.preventDefault();
+    if (lenis) lenis.scrollTo(target, { offset: -80, duration: 1.6 });
+    else target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// Cursor
+// ═══════════════════════════════════════════════════════════════
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursor-ring');
+let mx = window.innerWidth/2, my = window.innerHeight/2;
+let rx = mx, ry = my;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  gsap.to(cursor, { x: mx, y: my, duration: 0.08, overwrite: true });
+});
+gsap.ticker.add(() => {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  gsap.set(ring, { x: rx, y: ry });
+});
+document.querySelectorAll('a, .skill-item, .stat-box, .cert-card').forEach(el => {
+  el.addEventListener('mouseenter', () => gsap.to(ring, { scale: 2.5, duration: .3 }));
+  el.addEventListener('mouseleave', () => gsap.to(ring, { scale: 1,   duration: .3 }));
+});
+
+// ═══════════════════════════════════════════════════════════════
+// Nav
+// ═══════════════════════════════════════════════════════════════
+gsap.from('#nav', { y: -30, opacity: 0, duration: 1, delay: 2.2, ease: 'power3.out' });
+
+// ═══════════════════════════════════════════════════════════════
+// Hero entrance timeline
+// ═══════════════════════════════════════════════════════════════
+const heroTl = gsap.timeline({ delay: 0.3 });
+
+// Tag chars
+const tagSplit = splitChars(document.querySelector('.hero-tag'));
+heroTl.from(tagSplit.chars, {
+  opacity: 0, y: 20, stagger: 0.03, duration: 0.6, ease: 'power3.out'
+});
+
+// Name words slide up from overflow:hidden container
+heroTl.from('.hero-name .word', {
+  y: '115%', opacity: 0, stagger: 0.18, duration: 0.95, ease: 'power4.out'
+}, '-=0.3');
+
+// Subtitle
+heroTl.from('.hero-subtitle', {
+  opacity: 0, y: 30, duration: 0.8, ease: 'power3.out'
+}, '-=0.4');
+
+// Meta
+heroTl.from('.hero-meta', {
+  opacity: 0, x: 20, duration: 0.8, ease: 'power3.out'
+}, '-=0.5');
+
+// BG text
+heroTl.from('.hero-bg-text', {
+  opacity: 0, scale: 0.95, duration: 1.5, ease: 'power2.out'
+}, 0.1);
+
+// Scroll indicator
+heroTl.from('.scroll-line',  { scaleY: 0,   duration: 1,   ease: 'power2.inOut' }, '-=0.4');
+heroTl.from('.scroll-label', { opacity: 0,  duration: 0.5                       }, '-=0.2');
+
+// Parallax on scroll
+gsap.to('.hero-bg-text', {
+  y: '30%',
+  scrollTrigger: { trigger: '#hero', start: 'top top', end: 'bottom top', scrub: 1.5 }
+});
+gsap.to('#hero .hero-name, #hero .hero-subtitle, #hero .hero-tag', {
+  opacity: 0.15,
+  scrollTrigger: { trigger: '#hero', start: 'center center', end: 'bottom top', scrub: true }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// Marquee
+// ═══════════════════════════════════════════════════════════════
+gsap.to('#marquee', { x: '-50%', duration: 28, ease: 'none', repeat: -1 });
+
+// ═══════════════════════════════════════════════════════════════
+// Section title char reveals (custom SplitText)
+// ═══════════════════════════════════════════════════════════════
+['#st-about','#st-skills','#st-exp','#st-edu','#st-certs','#st-contact'].forEach(sel => {
+  const el = document.querySelector(sel);
+  if (!el) return;
+  const split = splitChars(el);
+  gsap.from(split.chars, {
+    y: '120%', opacity: 0,
+    stagger: { each: 0.025, from: 'start' },
+    duration: 0.85, ease: 'power4.out',
+    scrollTrigger: {
+      trigger: el, start: 'top 87%',
+      toggleActions: 'play none none reverse'
+    }
+  });
+});
+
+// Section numbers
+document.querySelectorAll('.section-number').forEach(el => {
+  gsap.from(el, { opacity: 0, x: -20, duration: 0.6,
+    scrollTrigger: { trigger: el, start: 'top 88%' }
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// About
+// ═══════════════════════════════════════════════════════════════
+gsap.from('#about-body p', {
+  opacity: 0, y: 30, stagger: 0.12, duration: 0.7, ease: 'power3.out',
+  scrollTrigger: { trigger: '#about-body', start: 'top 82%' }
+});
+
+// Counters
+document.querySelectorAll('.counter').forEach(el => {
+  const target = parseInt(el.dataset.target);
+  const suffix = target > 10 ? '%' : '';
+  ScrollTrigger.create({
+    trigger: el, start: 'top 82%', once: true,
+    onEnter: () => {
+      const obj = { val: 0 };
+      gsap.to(obj, {
+        val: target, duration: 1.8, ease: 'power2.out',
+        onUpdate() { el.textContent = Math.round(obj.val) + suffix; }
+      });
+    }
+  });
+});
+
+gsap.from('.stat-box', {
+  opacity: 0, y: 40, scale: 0.95, stagger: 0.1, duration: 0.7, ease: 'power3.out',
+  scrollTrigger: { trigger: '.about-stats', start: 'top 80%' }
+});
+
+// ═══════════════════════════════════════════════════════════════
+// Skills
+// ═══════════════════════════════════════════════════════════════
+gsap.from('.skill-item', {
+  opacity: 0, y: 50, scale: 0.97, stagger: 0.08, duration: 0.7, ease: 'power3.out',
+  scrollTrigger: { trigger: '.skills-list', start: 'top 80%' }
+});
+document.querySelectorAll('.skill-item').forEach(item => {
+  const tags = item.querySelectorAll('.skill-tag');
+  item.addEventListener('mouseenter', () => gsap.to(tags, { y: -3, stagger: .04, duration: .25, ease: 'power2.out' }));
+  item.addEventListener('mouseleave', () => gsap.to(tags, { y:  0, stagger: .03, duration: .25, ease: 'power2.in'  }));
+});
+
+// ═══════════════════════════════════════════════════════════════
+// Experience
+// ═══════════════════════════════════════════════════════════════
+document.querySelectorAll('.exp-item').forEach(item => {
+  gsap.from(item.querySelector('.exp-meta'), {
+    opacity: 0, x: -40, duration: 0.8, ease: 'power3.out',
+    scrollTrigger: { trigger: item, start: 'top 80%' }
+  });
+  gsap.from(item.querySelector('.exp-content'), {
+    opacity: 0, x: 40, duration: 0.8, ease: 'power3.out', delay: 0.1,
+    scrollTrigger: { trigger: item, start: 'top 80%' }
+  });
+  gsap.from(item.querySelectorAll('.exp-highlights li'), {
+    opacity: 0, x: 20, stagger: 0.09, duration: 0.6, ease: 'power3.out', delay: 0.2,
+    scrollTrigger: { trigger: item, start: 'top 77%' }
+  });
+  ScrollTrigger.create({
+    trigger: item, start: 'top 80%',
+    onEnter: () => item.classList.add('in-view')
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════
+// Education, Certs, Contact, Footer
+// ═══════════════════════════════════════════════════════════════
+gsap.from('.edu-card', {
+  opacity: 0, y: 50, duration: 0.9, ease: 'power3.out',
+  scrollTrigger: { trigger: '.edu-card', start: 'top 82%' }
+});
+gsap.from('.cert-card', {
+  opacity: 0, y: 40, stagger: 0.08, duration: 0.6, ease: 'power3.out',
+  scrollTrigger: { trigger: '.cert-grid', start: 'top 80%' }
+});
+gsap.from('.contact-label', {
+  opacity: 0, y: 20, duration: 0.7,
+  scrollTrigger: { trigger: '#contact', start: 'top 72%' }
+});
+gsap.from('.contact-links a', {
+  opacity: 0, y: 20, stagger: 0.1, duration: 0.6, delay: 0.4,
+  scrollTrigger: { trigger: '#contact', start: 'top 68%' }
+});
+gsap.from('footer span', {
+  opacity: 0, y: 10, stagger: 0.1, duration: 0.5,
+  scrollTrigger: { trigger: 'footer', start: 'top 95%' }
+});
+</script>
+</body>
+</html>
